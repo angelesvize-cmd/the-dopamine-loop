@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Dopamine Loop - Interactive Class</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8b5cf6;
+            --secondary: #ec4899;
+            --bg: #0f172a;
+            --bg-glass: rgba(30, 41, 59, 0.7);
+            --text: #f8fafc;
+            --text-muted: #cbd5e1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Hero Section */
+        header {
+            text-align: center;
+            padding: 4rem 0;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        h1 {
+            font-size: 4rem;
+            font-weight: 900;
+            background: linear-gradient(to right, #a78bfa, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        p.subtitle {
+            font-size: 1.5rem;
+            color: var(--text-muted);
+        }
+
+        /* Sections */
+        .section-title {
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            color: #a78bfa;
+        }
+
+        section {
+            background: var(--bg-glass);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 3rem;
+            margin-bottom: 3rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease;
+        }
+
+        section:hover {
+            transform: translateY(-5px);
+        }
+
+        /* Buttons */
+        .btn {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 1rem 2.5rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 0 10px;
+            font-family: inherit;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(236, 72, 153, 0.3);
+        }
+
+        /* Flashcards (Glossary) */
+        .flashcards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(236, 72, 153, 0.2));
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .card:hover {
+            transform: scale(1.05);
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.4), rgba(236, 72, 153, 0.4));
+        }
+
+        .card-word {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .card-phonetic {
+            color: #f472b6;
+            margin-top: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .card-def {
+            display: none;
+            font-size: 1.2rem;
+            color: #e2e8f0;
+        }
+
+        .card.flipped .card-word, .card.flipped .card-phonetic {
+            display: none;
+        }
+
+        .card.flipped .card-def {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        /* Interactive Conflict */
+        .conflict-box {
+            text-align: center;
+        }
+        
+        .conflict-question {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        #conflict-response {
+            margin-top: 2rem;
+            font-size: 1.5rem;
+            font-weight: 300;
+            color: #a78bfa;
+            height: 3rem;
+        }
+
+        /* Digital Detox List */
+        .input-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            border-radius: 30px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            background: rgba(0, 0, 0, 0.2);
+            color: white;
+            font-size: 1.2rem;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--secondary);
+        }
+
+        ul#rules-list {
+            list-style: none;
+        }
+
+        ul#rules-list li {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem 1.5rem;
+            border-radius: 15px;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        ul#rules-list li::before {
+            content: '🛡️';
+            margin-right: 15px;
+            font-size: 1.5rem;
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <header>
+            <h1>The Dopamine Loop</h1>
+            <p class="subtitle">Taking control of our brains and our screens 📱🧠</p>
+        </header>
+
+        <!-- 1. Motivation Section -->
+        <section style="text-align: center;">
+            <h2 class="section-title">Step 1: Motivation</h2>
+            <p style="font-size: 1.5rem; margin-bottom: 2rem;">Let's watch a video about phone addiction!</p>
+            <a href="https://www.youtube.com/watch?v=4QG12u_zGYQ" target="_blank" class="btn">Watch Video on YouTube 🎥</a>
+        </section>
+
+        <!-- 2. Cognitive Conflict -->
+        <section class="conflict-box">
+            <h2 class="section-title">Step 2: Critical Thinking</h2>
+            <div class="conflict-question">
+                "If we know that spending too much time on our phones makes us feel tired and anxious... <br><strong>Why is it so hard to stop scrolling?</strong>"
+            </div>
+            <button class="btn" onclick="showResponse('Because social media apps are designed by scientists to release DOPAMINE in our brains!')">Reveal the Secret</button>
+            <button class="btn" style="background: rgba(255,255,255,0.1);" onclick="showResponse('Because we have FOMO: Fear Of Missing Out!')">Another Reason</button>
+            <div id="conflict-response"></div>
+        </section>
+
+        <!-- 3. Interactive Glossary -->
+        <section>
+            <h2 class="section-title">Step 3: Interactive Vocabulary</h2>
+            <p style="text-align: center; margin-bottom: 2rem; color: var(--text-muted);">Click on the cards to reveal their meaning!</p>
+            <div class="flashcards-grid">
+                
+                <div class="card" onclick="this.classList.toggle('flipped')">
+                    <div class="card-word">Dopamine</div>
+                    <div class="card-phonetic">/dóu-pa-min/</div>
+                    <div class="card-def">The "reward" chemical in your brain.</div>
+                </div>
+
+                <div class="card" onclick="this.classList.toggle('flipped')">
+                    <div class="card-word">Trigger</div>
+                    <div class="card-phonetic">/trí-guer/</div>
+                    <div class="card-def">Something that causes a reaction (like a notification sound).</div>
+                </div>
+
+                <div class="card" onclick="this.classList.toggle('flipped')">
+                    <div class="card-word">FOMO</div>
+                    <div class="card-phonetic">/fóu-mou/</div>
+                    <div class="card-def">Fear Of Missing Out. The anxiety that others are having fun without you.</div>
+                </div>
+
+                <div class="card" onclick="this.classList.toggle('flipped')">
+                    <div class="card-word">Fatigue</div>
+                    <div class="card-phonetic">/fa-tíg/</div>
+                    <div class="card-def">Extreme tiredness caused by too much screen time.</div>
+                </div>
+
+                <div class="card" onclick="this.classList.toggle('flipped')">
+                    <div class="card-word">Scrolling</div>
+                    <div class="card-phonetic">/es-cró-ling/</div>
+                    <div class="card-def">Moving content up or down on a screen continuously.</div>
+                </div>
+
+                <div class="card" onclick="this.classList.toggle('flipped')">
+                    <div class="card-word">Addiction</div>
+                    <div class="card-phonetic">/a-dík-shon/</div>
+                    <div class="card-def">A strong need to do something, even if it is harmful.</div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 4. Practice Game -->
+        <section style="text-align: center;">
+            <h2 class="section-title">Step 4: Practice Game</h2>
+            <p style="font-size: 1.5rem; margin-bottom: 2rem;">Test your knowledge with this interactive game!</p>
+            <a href="https://wordwall.net/resource/72420772/dopamine" target="_blank" class="btn">Play Wordwall Game 🎮</a>
+        </section>
+
+        <!-- 5. Digital Detox -->
+        <section>
+            <h2 class="section-title">Step 5: Execution - My Digital Detox</h2>
+            <p style="text-align: center; margin-bottom: 2rem; color: var(--text-muted);">Write your personal rules to control your screen time.</p>
+            
+            <div class="input-group">
+                <input type="text" id="ruleInput" placeholder="E.g., No phones during lunch time..." onkeypress="handleEnter(event)">
+                <button class="btn" onclick="addRule()">Add Rule</button>
+            </div>
+
+            <ul id="rules-list">
+                <!-- Rules will be added here -->
+            </ul>
+        </section>
+
+    </div>
+
+    <script>
+        function showResponse(text) {
+            const el = document.getElementById('conflict-response');
+            el.style.opacity = '0';
+            setTimeout(() => {
+                el.innerText = text;
+                el.style.animation = 'none';
+                el.offsetHeight; /* trigger reflow */
+                el.style.animation = 'fadeIn 0.5s forwards';
+                el.style.opacity = '1';
+            }, 200);
+        }
+
+        function handleEnter(event) {
+            if (event.key === 'Enter') {
+                addRule();
+            }
+        }
+
+        function addRule() {
+            const input = document.getElementById('ruleInput');
+            const text = input.value.trim();
+            
+            if (text.length > 0) {
+                const ul = document.getElementById('rules-list');
+                const li = document.createElement('li');
+                li.textContent = text;
+                ul.appendChild(li);
+                input.value = '';
+            }
+        }
+    </script>
+</body>
+</html>
